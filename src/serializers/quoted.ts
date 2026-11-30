@@ -27,7 +27,7 @@ export function serializeQuoted({
   participant,
   message,
 }: QuotedInput): SerializedQuoted {
-  const contact = buildContact(participant, undefined, undefined);
+  const contact = buildContact(participant, undefined);
   const fromMe = isOwnJid(client, participant);
 
   const key: WaMessageKey = {

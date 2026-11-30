@@ -1,9 +1,13 @@
 import { createClient } from "@/client";
 import { createConnection } from "@/connection";
+import { db } from "@/database";
+import { registerContactSync } from "@/store/sync";
 import { logger } from "@/utils/logger";
 
 const { client, store } = createClient();
 const connection = createConnection(client, { exit: (code) => close(code) });
+
+registerContactSync(client, store);
 
 let closing = false;
 
@@ -23,6 +27,13 @@ async function close(code: number): Promise<void> {
     await store.destroy();
   } catch (error) {
     logger.error("Failed to close store", { error });
+  }
+
+  try {
+    db.run("PRAGMA optimize");
+    db.close();
+  } catch (error) {
+    logger.error("Failed to close database", { error });
   }
 
   process.exit(code);

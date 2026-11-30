@@ -7,7 +7,7 @@ import {
   type WaIncomingMessageEvent,
 } from "zapo-js";
 
-import { buildContact } from "@/serializers/contact";
+import { contactFromKey } from "@/serializers/contact";
 import { detectDevice } from "@/serializers/device";
 import { serializeQuoted } from "@/serializers/quoted";
 import type { SerializedMessage, SerializedQuoted } from "@/serializers/types";
@@ -22,8 +22,7 @@ export function serializeMessage(
   const contextInfo = message ? getContextInfo(message) : null;
   const quotedMessage = contextInfo?.quotedMessage ?? undefined;
 
-  const senderJid = isGroup ? (event.key.participant ?? jid) : jid;
-  const senderAlt = isGroup ? event.key.participantAlt : event.key.remoteJidAlt;
+  const contact = contactFromKey(event.key, event.pushName);
 
   let q: SerializedQuoted | null = null;
 
@@ -48,9 +47,7 @@ export function serializeMessage(
         emoji,
         target: event,
       }),
-    get contact() {
-      return buildContact(senderJid, senderAlt, event.pushName);
-    },
+    contact,
     get type() {
       return getContentType(message);
     },

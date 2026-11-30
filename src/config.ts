@@ -34,5 +34,6 @@ export const config = {
   paths: {
     data,
     session: resolve(data, "session.sqlite"),
+    database: resolve(data, "database.sqlite"),
   },
 } as const;

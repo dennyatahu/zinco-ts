@@ -5,10 +5,11 @@ export type DeviceType = "android" | "ios" | "web" | "desktop" | "unknown";
 export type MessageType = keyof Proto.IMessage | undefined;
 
 export interface SerializedContact {
-  readonly jid: string;
+  readonly id: number;
   readonly pn?: string;
   readonly lid?: string;
   readonly pushName?: string;
+  readonly username?: string;
 }
 
 export interface SerializedQuoted {
