@@ -5,8 +5,8 @@
     A WhatsApp bot project built with the
     <a href="https://www.npmjs.com/package/zapo-js">zapo-js</a> library and the TypeScript language.
   </p>
-  <a href="https://bun.sh"><img src="https://img.shields.io/badge/Bun-000000?style=flat&logo=bun&logoColor=white" alt="Bun" /></a>
-  <a href="https://www.typescriptlang.org"><img src="https://img.shields.io/badge/TypeScript-3178C6?style=flat&logo=typescript&logoColor=white" alt="TypeScript" /></a>
+  <a href="https://bun.sh"><img src="https://img.shields.io/badge/Bun-%3E%3D1.4.0-000000?style=flat&logo=bun&logoColor=white" alt="Bun" /></a>
+  <a href="https://www.typescriptlang.org"><img src="https://img.shields.io/badge/language-TypeScript-3178C6?style=flat&logo=typescript&logoColor=white" alt="TypeScript" /></a>
   <a href="https://www.npmjs.com/package/zapo-js"><img src="https://img.shields.io/npm/v/zapo-js?label=zapo-js&color=blue" alt="zapo-js" /></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/License-MIT-yellow.svg" alt="License: MIT" /></a>
 </div>
