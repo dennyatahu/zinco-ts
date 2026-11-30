@@ -1,8 +1,34 @@
 {
   "name": "zinco-ts",
+  "version": "0.1.0",
+  "description": "WhatsApp bot written in typescript, powered by Bun and library zapo-js",
+  "keywords": [
+    "whatsapp-bot",
+    "bun",
+    "typescript",
+    "bot"
+  ],
+  "license": "MIT",
+  "author": {
+    "name": "dennyatahu",
+    "email": "dennyatahu@gmail.com",
+    "url": "https://github.com/dennyatahu"
+  },
+  "homepage": "https://github.com/dennyatahu/zinco-ts#readme",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/dennyatahu/zinco-ts.git"
+  },
+  "bugs": {
+    "url": "https://github.com/dennyatahu/zinco-ts/issues",
+    "email": "dennyatahu@gmail.com"
+  },
   "private": true,
   "type": "module",
   "module": "src/main.ts",
+  "engines": {
+    "bun": ">=1.4.0"
+  },
   "scripts": {
     "start": "bun run launcher.ts",
     "dev": "bun --watch src/main.ts"
