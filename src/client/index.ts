@@ -1,8 +1,8 @@
 import { createSqliteStore } from "@zapo-js/store-sqlite";
-import { createStore, WaClient } from "zapo-js";
+import { createStore, WaClient, type WaHistorySyncSink } from "zapo-js";
 
-import { config } from "@/core/config";
-import { registerAuth } from "@/core/client/auth";
+import { config } from "@/config";
+import { registerAuth } from "@/client/auth";
 import {
   batchSizes,
   cacheLayer,
@@ -10,10 +10,10 @@ import {
   cacheTtlMs,
   clientOptions,
   providers,
-} from "@/core/client/options";
-import { logger } from "@/shared/logger";
+} from "@/client/options";
+import { logger } from "@/logger";
 
-export function createClient() {
+export function createClient(historySink?: WaHistorySyncSink) {
   const sqlite = createSqliteStore({
     path: config.paths.session,
     pragmas: {
@@ -39,6 +39,9 @@ export function createClient() {
   const client = new WaClient(
     {
       ...clientOptions,
+      ...(historySink
+        ? { history: { ...clientOptions.history, sink: historySink } }
+        : {}),
       store,
       sessionId: config.sessionId,
     },

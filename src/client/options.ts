@@ -1,8 +1,6 @@
 import type { WaSqliteBatchSizeSelection } from "@zapo-js/store-sqlite";
 import type { WaCacheDomain, WaClientOptions, WaStoreDomain } from "zapo-js";
 
-import { createHistorySink } from "@/features/contacts/history";
-
 type CacheLayerDomain = "session" | "identity" | "senderKey" | "privacyToken";
 
 interface CachedDomainOptions {
@@ -118,7 +116,6 @@ export const clientOptions = {
     enabled: true,
     requireFullSync: true,
     groupBundles: false,
-    sink: createHistorySink(),
   },
   chatEvents: {
     emitSnapshotMutations: true,

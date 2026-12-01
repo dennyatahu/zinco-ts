@@ -36,18 +36,31 @@ Variables are read from `.env` (see `.env.example`):
 
 ```
 zinco/
-├── launcher.ts          # process supervisor + auto-restart (exit code 75)
+├── launcher.ts            # process supervisor + auto-restart (exit code 75)
 ├── src/
-│   ├── main.ts          # entry point: wiring, shutdown, error handlers
-│   ├── config.ts        # env config + data paths
-│   ├── connection.ts    # reconnect / logout policy
-│   ├── database.ts      # bun:sqlite schema
-│   ├── client/          # WaClient + SQLite store + pairing
-│   ├── store/           # contact store + synchronization
-│   ├── serializers/     # message -> SerializedMessage
-│   └── utils/
-│       └── logger.ts    # pino logger
-├── data/                # session.sqlite + database.sqlite (runtime, gitignored)
+│   ├── main.ts            # entry point: wiring, shutdown, error handlers
+│   ├── config.ts          # env config + data paths
+│   ├── connection.ts      # reconnect / logout policy
+│   ├── logger.ts          # pino logger
+│   ├── client/            # WaClient + SQLite store + pairing
+│   │   ├── index.ts
+│   │   ├── auth.ts
+│   │   └── options.ts
+│   ├── contacts/          # custom contacts database + synchronization
+│   │   ├── database.ts    # bun:sqlite schema
+│   │   ├── store.ts       # upsert / merge / lookup
+│   │   ├── backfill.ts    # one-time import from zapo's contact mirror
+│   │   ├── history.ts     # raw history-sync sink
+│   │   ├── fetchers.ts    # group + username fetchers
+│   │   └── sync.ts        # event wiring
+│   ├── serializers/       # message -> SerializedMessage
+│   │   ├── index.ts
+│   │   ├── contact.ts
+│   │   ├── device.ts
+│   │   ├── message.ts
+│   │   ├── quoted.ts
+│   │   └── types.ts
+├── data/                  # session.sqlite + database.sqlite (runtime, gitignored)
 ├── .env.example
 ├── package.json
 ├── tsconfig.json

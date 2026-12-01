@@ -1,6 +1,6 @@
 import { isLidJid, type WaHistorySyncItem, type WaHistorySyncSink } from "zapo-js";
 
-import { classify, contactStore, normalizeJid } from "@/features/contacts/store";
+import { classify, contactStore, normalizeJid } from "@/contacts/store";
 
 const MAX_SEEN = 50_000;
 

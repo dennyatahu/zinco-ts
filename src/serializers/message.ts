@@ -7,10 +7,10 @@ import {
   type WaIncomingMessageEvent,
 } from "zapo-js";
 
-import { contactFromKey } from "@/features/messaging/serializers/contact";
-import { detectDevice } from "@/features/messaging/serializers/device";
-import { serializeQuoted } from "@/features/messaging/serializers/quoted";
-import type { SerializedMessage, SerializedQuoted } from "@/features/messaging/serializers/types";
+import { contactFromKey } from "@/serializers/contact";
+import { detectDevice } from "@/serializers/device";
+import { serializeQuoted } from "@/serializers/quoted";
+import type { SerializedMessage, SerializedQuoted } from "@/serializers/types";
 
 export function serializeMessage(
   event: WaIncomingMessageEvent,

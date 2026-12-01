@@ -1,6 +1,6 @@
 import { Database } from "bun:sqlite";
 
-import { config } from "@/core/config";
+import { config } from "@/config";
 
 export const db = new Database(config.paths.database);
 

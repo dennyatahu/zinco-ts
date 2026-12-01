@@ -1,11 +1,10 @@
 import type { WaClient } from "zapo-js";
 
-import { contactFromKey } from "@/features/messaging/serializers/contact";
-import { serializeMessage } from "@/features/messaging/serializers";
-import { backfillFromZapoStore } from "@/features/contacts/backfill";
-import { classify, contactStore } from "@/features/contacts/store";
-import { createFetchers } from "@/features/contacts/fetchers";
-import { logger } from "@/shared/logger";
+import { contactFromKey, serializeMessage } from "@/serializers";
+import { backfillFromZapoStore } from "@/contacts/backfill";
+import { classify, contactStore } from "@/contacts/store";
+import { createFetchers } from "@/contacts/fetchers";
+import { logger } from "@/logger";
 
 const REFRESH_INTERVAL_MS = 30 * 60 * 1_000;
 

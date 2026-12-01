@@ -7,8 +7,8 @@ import {
   type WaIncomingMessageKey,
 } from "zapo-js";
 
-import { contactStore } from "@/features/contacts/store";
-import type { SerializedContact } from "@/features/messaging/serializers/types";
+import { contactStore } from "@/contacts/store";
+import type { SerializedContact } from "@/serializers/types";
 
 interface ContactProfile {
   readonly pushName?: string;

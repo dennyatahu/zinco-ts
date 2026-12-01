@@ -19,7 +19,7 @@ if (!/^\d{8,15}$/.test(botPn)) {
   process.exit(1);
 }
 
-const data = resolve(import.meta.dir, "..", "..", "data");
+const data = resolve(import.meta.dir, "..", "data");
 
 mkdirSync(data, { recursive: true });
 

@@ -1,6 +1,6 @@
 import { isLidJid, isUserJid, parsePhoneJid, toUserJid } from "zapo-js";
 
-import { db } from "@/features/contacts/database";
+import { db } from "@/contacts/database";
 
 export interface ContactRecord {
   readonly id: number;

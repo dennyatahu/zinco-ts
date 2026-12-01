@@ -6,9 +6,9 @@ import {
   type WaMessageKey,
 } from "zapo-js";
 
-import { buildContact, isOwnJid } from "@/features/messaging/serializers/contact";
-import { detectDevice } from "@/features/messaging/serializers/device";
-import type { SerializedQuoted } from "@/features/messaging/serializers/types";
+import { buildContact, isOwnJid } from "@/serializers/contact";
+import { detectDevice } from "@/serializers/device";
+import type { SerializedQuoted } from "@/serializers/types";
 
 interface QuotedInput {
   readonly client: WaClient;

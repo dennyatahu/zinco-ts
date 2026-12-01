@@ -1,7 +1,7 @@
 import type { WaClient } from "zapo-js";
 
-import { config } from "@/core/config";
-import { logger } from "@/shared/logger";
+import { config } from "@/config";
+import { logger } from "@/logger";
 
 const formatPairingCode = (code: string): string =>
   code.replace(/[^A-Za-z0-9]/g, "").replace(/^(.{4})(.+)$/, "$1-$2");

@@ -1,9 +1,13 @@
-import { createClient, createConnection } from "@/core";
-import { closeContactsDatabase, contactStore, registerContactSync } from "@/features/contacts";
-import { logger } from "@/shared";
+import { createClient } from "@/client";
+import { createConnection } from "@/connection";
+import { closeContactsDatabase } from "@/contacts/database";
+import { createHistorySink } from "@/contacts/history";
+import { contactStore } from "@/contacts/store";
+import { registerContactSync } from "@/contacts/sync";
+import { logger } from "@/logger";
 
-const { client, store } = createClient();
-const connection = createConnection(client, { exit: (code) => close(code) });
+const { client, store } = createClient(createHistorySink());
+const connection = createConnection(client, { exit: (code) => void close(code) });
 
 registerContactSync(client, store);
 

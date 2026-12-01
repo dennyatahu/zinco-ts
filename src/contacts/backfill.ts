@@ -3,9 +3,9 @@ import { existsSync } from "node:fs";
 import { Database } from "bun:sqlite";
 import { isLidJid, isUserJid } from "zapo-js";
 
-import { config } from "@/core/config";
-import { contactStore, normalizeJid, type ContactInput } from "@/features/contacts/store";
-import { logger } from "@/shared/logger";
+import { config } from "@/config";
+import { contactStore, normalizeJid, type ContactInput } from "@/contacts/store";
+import { logger } from "@/logger";
 
 interface ZapoContactRow {
   readonly jid: string;

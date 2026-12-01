@@ -1,7 +1,7 @@
 import type { WaClient } from "zapo-js";
 
-import { classify, contactStore, normalizeJid } from "@/features/contacts/store";
-import { logger } from "@/shared/logger";
+import { classify, contactStore, normalizeJid } from "@/contacts/store";
+import { logger } from "@/logger";
 
 type Groups = Awaited<ReturnType<WaClient["group"]["queryAllGroups"]>>;
 
