@@ -10,6 +10,7 @@ export interface SerializedContact {
   readonly lid?: string;
   readonly pushName?: string;
   readonly username?: string;
+  readonly displayName?: string;
 }
 
 export interface SerializedQuoted {

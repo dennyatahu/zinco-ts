@@ -1,13 +1,13 @@
-import { createClient } from "@/client";
-import { createConnection } from "@/connection";
-import { db } from "@/database";
-import { registerContactSync } from "@/store/sync";
-import { logger } from "@/utils/logger";
+import { createClient, createConnection } from "@/core";
+import { closeContactsDatabase, contactStore, registerContactSync } from "@/features/contacts";
+import { logger } from "@/shared";
 
 const { client, store } = createClient();
 const connection = createConnection(client, { exit: (code) => close(code) });
 
 registerContactSync(client, store);
+
+logger.info("Contacts in database", { total: contactStore.count() });
 
 let closing = false;
 
@@ -30,8 +30,7 @@ async function close(code: number): Promise<void> {
   }
 
   try {
-    db.run("PRAGMA optimize");
-    db.close();
+    closeContactsDatabase();
   } catch (error) {
     logger.error("Failed to close database", { error });
   }

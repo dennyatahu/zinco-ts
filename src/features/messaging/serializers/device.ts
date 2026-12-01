@@ -1,4 +1,4 @@
-import type { DeviceType } from "@/serializers/types";
+import type { DeviceType } from "@/features/messaging/serializers/types";
 
 export const detectDevice = (id: string): DeviceType => {
   if (/^3A.{18}$/i.test(id)) return "ios";

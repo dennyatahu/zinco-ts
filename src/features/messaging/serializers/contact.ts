@@ -7,12 +7,14 @@ import {
   type WaIncomingMessageKey,
 } from "zapo-js";
 
-import { contactStore } from "@/store/contacts";
-import type { SerializedContact } from "@/serializers/types";
+import { contactStore } from "@/features/contacts/store";
+import type { SerializedContact } from "@/features/messaging/serializers/types";
 
 interface ContactProfile {
   readonly pushName?: string;
   readonly username?: string;
+  readonly displayName?: string;
+  readonly at?: number;
 }
 
 export const isOwnJid = (client: WaClient, jid: string): boolean => {
@@ -40,6 +42,9 @@ export const buildContact = (
     jidLid: lid,
     pushName: profile.pushName,
     username: profile.username,
+    displayName: profile.displayName,
+    source: "message",
+    at: profile.at,
   });
 
   return {
@@ -48,12 +53,14 @@ export const buildContact = (
     lid: record?.jidLid ?? lid,
     pushName: record?.pushName ?? profile.pushName,
     username: record?.username ?? profile.username,
+    displayName: record?.displayName ?? profile.displayName,
   };
 };
 
 export const contactFromKey = (
   key: WaIncomingMessageKey,
   pushName: string | undefined,
+  at?: number,
 ): SerializedContact => {
   const inGroup = key.isGroup || isGroupJid(key.remoteJid) || key.isBroadcast;
   const ownDirect = key.fromMe && !inGroup;
@@ -64,6 +71,7 @@ export const contactFromKey = (
     {
       pushName: ownDirect ? undefined : pushName,
       username: ownDirect ? key.recipientUsername : key.senderUsername,
+      at,
     },
   );
 };

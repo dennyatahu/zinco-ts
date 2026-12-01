@@ -1,8 +1,8 @@
 import { createSqliteStore } from "@zapo-js/store-sqlite";
 import { createStore, WaClient } from "zapo-js";
 
-import { config } from "@/config";
-import { registerAuth } from "@/client/auth";
+import { config } from "@/core/config";
+import { registerAuth } from "@/core/client/auth";
 import {
   batchSizes,
   cacheLayer,
@@ -10,8 +10,8 @@ import {
   cacheTtlMs,
   clientOptions,
   providers,
-} from "@/client/options";
-import { logger } from "@/utils/logger";
+} from "@/core/client/options";
+import { logger } from "@/shared/logger";
 
 export function createClient() {
   const sqlite = createSqliteStore({

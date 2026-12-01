@@ -1,6 +1,6 @@
 import type { WaClient, WaConnectionEvent } from "zapo-js";
 
-import { logger } from "@/utils/logger";
+import { logger } from "@/shared/logger";
 
 type CloseEvent = Extract<WaConnectionEvent, { status: "close" }>;
 

@@ -7,10 +7,10 @@ import {
   type WaIncomingMessageEvent,
 } from "zapo-js";
 
-import { contactFromKey } from "@/serializers/contact";
-import { detectDevice } from "@/serializers/device";
-import { serializeQuoted } from "@/serializers/quoted";
-import type { SerializedMessage, SerializedQuoted } from "@/serializers/types";
+import { contactFromKey } from "@/features/messaging/serializers/contact";
+import { detectDevice } from "@/features/messaging/serializers/device";
+import { serializeQuoted } from "@/features/messaging/serializers/quoted";
+import type { SerializedMessage, SerializedQuoted } from "@/features/messaging/serializers/types";
 
 export function serializeMessage(
   event: WaIncomingMessageEvent,
@@ -22,7 +22,11 @@ export function serializeMessage(
   const contextInfo = message ? getContextInfo(message) : null;
   const quotedMessage = contextInfo?.quotedMessage ?? undefined;
 
-  const contact = contactFromKey(event.key, event.pushName);
+  const contact = contactFromKey(
+    event.key,
+    event.pushName,
+    event.timestampSeconds ? event.timestampSeconds * 1_000 : undefined,
+  );
 
   let q: SerializedQuoted | null = null;
 
