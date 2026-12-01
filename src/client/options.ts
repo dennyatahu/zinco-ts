@@ -107,7 +107,7 @@ export const clientOptions = {
   reconnectIntervalMs: 3_000,
   maxReconnectAttempts: 20,
   writeBehind: {
-    maxPendingKeys: 500,
+    maxPendingKeys: 2000,
     maxWriteConcurrency: 4,
     flushTimeoutMs: 2_000,
   },
