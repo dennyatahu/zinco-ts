@@ -69,10 +69,9 @@ export const cacheTtlMs = {
   messageSecretMs: toMs(cacheTtlMinutes.messageSecret),
 } as const;
 
-export const providers = {
-  ...Object.fromEntries(domains.map((domain) => [domain, "sqlite"] as const)),
-  contacts: "sqlite",
-} as Record<(typeof domains)[number], "sqlite" | "none">;
+export const providers = Object.fromEntries(
+  domains.map((domain) => [domain, "sqlite"] as const),
+) as Record<(typeof domains)[number], "sqlite">;
 
 export const cacheProviders = Object.fromEntries(
   cacheDomains.map((domain) => [domain, "sqlite"] as const),

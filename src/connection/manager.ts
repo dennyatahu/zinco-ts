@@ -1,49 +1,17 @@
-import type { WaClient, WaConnectionEvent } from "zapo-js";
+import type { WaClient } from "zapo-js";
 
 import { logger } from "@/logger";
 
-type CloseEvent = Extract<WaConnectionEvent, { status: "close" }>;
-
-type Decision = "ignore" | "retry" | "retry-fast" | "logout" | "stop";
-
-export const RESTART_EXIT_CODE = 75;
-
-const BASE_DELAY_MS = 2_000;
-const FAST_DELAY_MS = 1_500;
-const MAX_DELAY_MS = 60_000;
-const STABLE_AFTER_MS = 30_000;
-const MAX_FAILURES = 15;
-const CLEAR_TIMEOUT_MS = 5_000;
-const CLEAR_SETTLE_MS = 500;
-
-const STOP_REASONS = new Set<string>(["stream_error_replaced", "failure_bad_user_agent"]);
-
-export interface ConnectionOptions {
-  readonly exit: (code: number) => Promise<void>;
-}
-
-export interface Connection {
-  readonly start: () => Promise<void>;
-  readonly stop: () => void;
-}
-
-const waitForSessionCleared = async (client: WaClient): Promise<void> => {
-  const deadline = Date.now() + CLEAR_TIMEOUT_MS;
-
-  while (client.getCredentials() && Date.now() < deadline) {
-    await Bun.sleep(100);
-  }
-
-  await Bun.sleep(CLEAR_SETTLE_MS);
-};
-
-const decide = (event: CloseEvent): Decision => {
-  if (event.isLogout) return "logout";
-  if (event.reason === "client_disconnected") return "ignore";
-  if (STOP_REASONS.has(event.reason)) return "stop";
-  if (event.reason === "stream_error_force_login") return "retry-fast";
-  return "retry";
-};
+import {
+  BASE_DELAY_MS,
+  FAST_DELAY_MS,
+  MAX_DELAY_MS,
+  MAX_FAILURES,
+  STABLE_AFTER_MS,
+} from "@/connection/constants";
+import { decide } from "@/connection/retry-policy";
+import type { CloseEvent, Connection, ConnectionOptions } from "@/connection/types";
+import { waitForSessionCleared } from "@/connection/session";
 
 export function createConnection(client: WaClient, options: ConnectionOptions): Connection {
   let stopped = false;
@@ -70,7 +38,7 @@ export function createConnection(client: WaClient, options: ConnectionOptions): 
     try {
       await client.connect();
     } catch (error) {
-      logger.error("Failed to connect", { error });
+      logger.error("failed to connect", { error });
       schedule(false);
     }
   };
@@ -81,18 +49,18 @@ export function createConnection(client: WaClient, options: ConnectionOptions): 
     failures += 1;
 
     if (failures > MAX_FAILURES) {
-      logger.error("Too many failed reconnect attempts, restarting process", {
+      logger.error("too many failed reconnect attempts, exiting", {
         failures,
       });
       stopped = true;
-      void options.exit(RESTART_EXIT_CODE);
+      void options.exit(1);
       return;
     }
 
     const base = fast ? FAST_DELAY_MS : Math.min(BASE_DELAY_MS * 2 ** (failures - 1), MAX_DELAY_MS);
     const delay = Math.round(base * (0.8 + Math.random() * 0.4));
 
-    logger.warn("Reconnecting", { attempt: failures, delayMs: delay });
+    logger.warn("reconnecting", { attempt: failures, delayMs: delay });
 
     retryTimer = setTimeout(() => {
       retryTimer = null;
@@ -109,14 +77,14 @@ export function createConnection(client: WaClient, options: ConnectionOptions): 
 
     if (decision === "ignore") return;
 
-    logger.warn("Connection closed", {
+    logger.warn("connection closed", {
       reason: event.reason,
       code: event.code,
       isLogout: event.isLogout,
     });
 
     if (decision === "stop") {
-      logger.error("Connection cannot be recovered automatically", {
+      logger.error("connection cannot be recovered automatically", {
         reason: event.reason,
       });
       stopped = true;
@@ -126,7 +94,7 @@ export function createConnection(client: WaClient, options: ConnectionOptions): 
     }
 
     if (decision === "logout") {
-      logger.warn("Device logged out, session cleared. Start the bot again to pair");
+      logger.warn("device logged out, session cleared. start the bot again to pair");
       stopped = true;
       clearRetry();
       void (async () => {
@@ -148,7 +116,7 @@ export function createConnection(client: WaClient, options: ConnectionOptions): 
     clearRetry();
     clearStable();
 
-    logger.info("Connection open", {
+    logger.info("connection open", {
       reason: event.reason,
       isNewLogin: event.isNewLogin,
     });

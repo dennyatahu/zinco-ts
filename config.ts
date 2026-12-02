@@ -15,11 +15,11 @@ const getLogLevel = (): LogLevelName => {
 const botPn = getEnv("BOT_PN");
 
 if (!/^\d{8,15}$/.test(botPn)) {
-  console.error("BOT_PN is missing or invalid, set it in .env (format 628xxxxxxxxxx)");
+  console.error("missing or invalid BOT_PN, set it in .env (format 628xxxxxxxxxx)");
   process.exit(1);
 }
 
-const data = resolve(import.meta.dir, "..", "data");
+const data = resolve(import.meta.dir, "data");
 
 mkdirSync(data, { recursive: true });
 
@@ -34,6 +34,5 @@ export const config = {
   paths: {
     data,
     session: resolve(data, "session.sqlite"),
-    database: resolve(data, "database.sqlite"),
   },
 } as const;

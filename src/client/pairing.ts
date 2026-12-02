@@ -1,6 +1,6 @@
 import type { WaClient } from "zapo-js";
 
-import { config } from "@/config";
+import { config } from "@config";
 import { logger } from "@/logger";
 
 const formatPairingCode = (code: string): string =>
@@ -16,19 +16,19 @@ export function registerAuth(client: WaClient): void {
       await client.auth.requestPairingCode(config.botPn, true);
     } catch (error) {
       requested = false;
-      logger.error("Failed to request pairing code", { error });
+      logger.error("failed to request pairing code", { error });
     }
   };
 
   client.on("auth_pairing_code", ({ code }) => {
-    logger.info("Pairing code ready, enter it on your phone", {
+    logger.info("pairing code ready, enter it on your phone", {
       code: formatPairingCode(code),
     });
   });
 
   client.on("auth_paired", ({ credentials }) => {
     requested = false;
-    logger.info("Device paired successfully", { jid: credentials.meJid });
+    logger.info("device paired successfully", { jid: credentials.meJid });
   });
 
   client.on("auth_qr", () => {

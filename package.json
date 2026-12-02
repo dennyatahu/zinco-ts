@@ -1,6 +1,6 @@
 {
   "name": "zinco",
-  "version": "0.1.0",
+  "version": "1.0.4",
   "description": "WhatsApp bot written in typescript, powered by Bun and library zapo-js",
   "keywords": [
     "whatsapp-bot",
@@ -30,7 +30,7 @@
     "bun": ">=1.4.0"
   },
   "scripts": {
-    "start": "bun run launcher.ts",
+    "start": "bun run src/main.ts",
     "dev": "bun --watch src/main.ts"
   },
   "dependencies": {

@@ -2,7 +2,7 @@ import pino from "pino";
 import pretty from "pino-pretty";
 import { createNoopLogger, type Logger, type LogLevel } from "zapo-js";
 
-import { config } from "@/config";
+import { config } from "@config";
 
 const wrap = (instance: pino.Logger): Logger => {
   const emit = (
