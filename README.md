@@ -26,7 +26,7 @@ Read from `.env` (see `.env.example`):
 | Variable    | Default   | Description                                    |
 | ----------- | --------- | ---------------------------------------------- |
 | `BOT_PN`    | *(none)*  | **Required.** Bot number, digits, `628xxx`.    |
-| `OWNERS`    | *(empty)* | Comma-separated owners (not used yet).         |
+| `OWNER`     | *(empty)* | Comma-separated owner numbers, e.g. `628xxx`. |
 | `LOG_LEVEL` | `info`    | `trace`/`debug`/`info`/`warn`/`error`/`silent`. |
 
 ## Project structure

@@ -4,11 +4,13 @@
   type Proto,
   type WaClient,
   type WaIncomingMessageEvent,
+  type WaIncomingMessageKey,
   type WaMessageKey,
   type WaMessagePublishResult,
   type WaSendMessageContent,
   type WaSendMessageOptions,
 } from "zapo-js";
+import { resolveContact } from "@/serializers/contact";
 import { detectDevice } from "@/serializers/detect-device";
 import type {
   MessageBindings,
@@ -27,6 +29,25 @@ interface ContentShape {
   text?: string | null;
   caption?: string | null;
   contextInfo?: Proto.IContextInfo | null;
+}
+
+function stripDevice(jid: string | null | undefined): string | undefined {
+  if (!jid) return undefined;
+
+  const at = jid.indexOf("@");
+  const user = (at === -1 ? jid : jid.slice(0, at)).split(":")[0] ?? "";
+  const tail = at === -1 ? "" : jid.slice(at);
+
+  return (user + tail) || undefined;
+}
+
+function parseSenderDevice(jid: string | null | undefined): number {
+  const user = jid?.split("@")[0] ?? "";
+  const index = user.lastIndexOf(":");
+  if (index === -1) return 0;
+
+  const device = Number(user.slice(index + 1));
+  return Number.isFinite(device) ? device : 0;
 }
 
 function isContentShape(value: unknown): value is ContentShape {
@@ -88,7 +109,12 @@ export function serializeMessage(
 ): SerializedMessage {
   const { contextInfo, ...fields } = parse(event?.message);
   const m = bind(
-    { ...event, ...fields, device: detectDevice(event.key.id) },
+    {
+      ...event,
+      ...fields,
+      device: detectDevice(event.key.id),
+      contact: resolveContact(event),
+    },
     client,
   ) as SerializedMessage;
 
@@ -96,12 +122,35 @@ export function serializeMessage(
   if (!quoted) return m;
 
   const { type, text } = parse(quoted);
-  const key: WaMessageKey = {
-    remoteJid: m.key.remoteJid,
-    participant: contextInfo.participant ?? undefined,
-    id: contextInfo.stanzaId ?? "",
-    fromMe: false,
+  const placeholderKey = contextInfo.placeholderKey ?? undefined;
+  const quotedParticipant = stripDevice(
+    contextInfo.participant ?? placeholderKey?.participant ?? undefined,
+  );
+  const key: WaIncomingMessageKey = {
+    ...m.key,
+    id: contextInfo.stanzaId ?? placeholderKey?.id ?? "",
+    fromMe: placeholderKey?.fromMe ?? false,
+    participant: quotedParticipant,
+    senderDevice: parseSenderDevice(
+      contextInfo.participant ?? placeholderKey?.participant ?? m.key.remoteJid,
+    ),
+    participantAlt: undefined,
+    senderUsername: undefined,
+    serverId: undefined,
   };
+
+  const quotedContact = resolveContact({
+    key: {
+      fromMe: key.fromMe,
+      isGroup: m.key.isGroup,
+      participant: quotedParticipant,
+      remoteJid: m.key.isGroup
+        ? m.key.remoteJid
+        : (quotedParticipant ?? m.key.remoteJid),
+      remoteJidAlt: m.key.isGroup || quotedParticipant ? undefined : m.key.remoteJidAlt,
+    },
+    pushName: undefined,
+  });
 
   m.q = bind(
     {
@@ -110,6 +159,7 @@ export function serializeMessage(
       type,
       text,
       device: detectDevice(contextInfo.stanzaId ?? ""),
+      contact: quotedContact,
     } satisfies Omit<SerializedQuotedMessage, keyof MessageBindings>,
     client,
   );

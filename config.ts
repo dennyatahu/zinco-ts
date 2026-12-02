@@ -35,5 +35,6 @@ export const config = {
     data,
     session: resolve(data, "session.sqlite"),
     database: resolve(data, "database.sqlite"),
+    plugins: resolve(import.meta.dir, "src", "plugins"),
   },
 } as const;

@@ -1,8 +1,16 @@
 import { createClient } from "@/client";
 import { createConnection } from "@/connection";
+import { registerDispatcher } from "@/dispatcher";
 import { logger } from "@/logger";
+import { pluginManager, prefixManager, selfManager } from "@/managers";
 
 const { client, store } = createClient();
+
+prefixManager.init();
+selfManager.init();
+await pluginManager.load();
+registerDispatcher(client);
+
 const connection = createConnection(client, { exit: (code) => close(code) });
 
 let closing = false;

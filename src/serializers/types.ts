@@ -1,6 +1,7 @@
 import type {
   Proto,
   WaIncomingMessageEvent,
+  WaIncomingMessageKey,
   WaMessageKey,
   WaMessagePublishResult,
   WaSendMessageContent,
@@ -23,17 +24,28 @@ export interface MessageBindings {
   react: ReactFn;
 }
 
+export interface SerializedContact {
+  id: number;
+  pushName: string | undefined;
+  username: string | undefined;
+  pn: string | undefined;
+  lid: string | undefined;
+  update_at: number;
+}
+
 export interface SerializedMessage extends WaIncomingMessageEvent, MessageBindings {
   type: MessageType | undefined;
   text: string | undefined;
   device: DeviceType;
+  contact: SerializedContact;
   q?: SerializedQuotedMessage;
 }
 
 export interface SerializedQuotedMessage extends MessageBindings {
-  key: WaMessageKey;
+  key: WaIncomingMessageKey;
   message: Proto.IMessage;
   type: MessageType | undefined;
   text: string | undefined;
   device: DeviceType;
+  contact: SerializedContact;
 }
