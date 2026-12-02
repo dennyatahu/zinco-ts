@@ -25,7 +25,7 @@ mkdirSync(data, { recursive: true });
 
 export const config = {
   botPn,
-  owners: getEnv("OWNERS")
+  owner: getEnv("OWNER")
     .split(",")
     .map((owner) => owner.trim())
     .filter(Boolean),
@@ -34,5 +34,6 @@ export const config = {
   paths: {
     data,
     session: resolve(data, "session.sqlite"),
+    database: resolve(data, "database.sqlite"),
   },
 } as const;
