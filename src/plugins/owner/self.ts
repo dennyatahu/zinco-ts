@@ -1,5 +1,5 @@
-import { Plugin } from "@/plugin";
 import { selfManager } from "@/managers";
+import { Plugin } from "@/plugin";
 import { splitString } from "@/utils";
 
 const usage = "Usage: self [on|off|-h]";
@@ -13,7 +13,7 @@ const help = [
 
 export default Plugin({
   props: {
-    name: "self manager",
+    name: "self",
     commands: ["self"],
     category: "owner",
     options: {
@@ -21,6 +21,7 @@ export default Plugin({
       ownerOnly: true,
     },
   },
+
   fn: ({ m, text }) => {
     const { first } = splitString(text);
 

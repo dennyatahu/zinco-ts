@@ -9,6 +9,7 @@ export default Plugin({
       bypassPrefix: true,
     },
   },
+
   fn: async ({ client, jid, m }) => {
     const start = performance.now();
     const { id } = await m.reply("pong!");

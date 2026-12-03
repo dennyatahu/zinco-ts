@@ -1,5 +1,5 @@
-import { Plugin } from "@/plugin";
 import { prefixManager } from "@/managers";
+import { Plugin } from "@/plugin";
 import { splitString } from "@/utils";
 
 const usage = "Usage: prefix [on|off|add <text>|del <prefix|index>|-h]";
@@ -15,7 +15,7 @@ const help = [
 
 export default Plugin({
   props: {
-    name: "prefix manager",
+    name: "prefix",
     commands: ["prefix"],
     category: "owner",
     options: {
@@ -23,27 +23,31 @@ export default Plugin({
       ownerOnly: true,
     },
   },
+
   fn: ({ m, text }) => {
     const { first, rest } = splitString(text);
 
     switch (first) {
-      case undefined:
-        {
-          const { isActive, prefixList } = prefixManager.getConfig();
-          const list = prefixList
-            .map((value, index) => `  ${index + 1}: "${value}",`)
-            .join("\n");
+      case undefined: {
+        const { isActive, prefixList } = prefixManager.getConfig();
+        const list = prefixList
+          .map((value, index) => `  ${index + 1}: "${value}",`)
+          .join("\n");
 
-          return m.reply(
-            `status: ${isActive ? "on" : "off"}\n\`\`\`prefix: {\n${list}\n}\`\`\``,
-          );
-        }
+        return m.reply(
+          `status: ${isActive ? "on" : "off"}\n\`\`\`prefix: {\n${list}\n}\`\`\``,
+        );
+      }
       case "on":
         return m.reply(prefixManager.enablePrefix().message);
       case "off":
         return m.reply(prefixManager.disablePrefix().message);
-      case "add":
-        return m.reply(rest?.trim() ? prefixManager.addPrefix(rest).message : "Prefix can't be empty.");
+      case "add": {
+        const value = rest?.trim();
+        if (!value) return m.reply("Prefix can't be empty.");
+
+        return m.reply(prefixManager.addPrefix(value).message);
+      }
       case "del":
         return m.reply(rest ? prefixManager.deletePrefix(rest).message : usage);
       case "-h":

@@ -10,6 +10,7 @@ export default Plugin({
       bypassPrefix: true,
     },
   },
+
   fn: ({ m }) => {
     const { rss, heapTotal, heapUsed, external, arrayBuffers } =
       process.memoryUsage();

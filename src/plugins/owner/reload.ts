@@ -11,6 +11,7 @@ export default Plugin({
       ownerOnly: true,
     },
   },
+
   fn: async ({ m }) => {
     await pluginManager.load();
 
