@@ -1,3 +1,2 @@
-export * from "@/connection/manager";
-export * from "@/connection/constants";
-export * from "@/connection/types";
+export * from "@/connection/create-connection";
+export type * from "@/connection/types";

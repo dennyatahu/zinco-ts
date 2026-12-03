@@ -33,18 +33,22 @@ Read from `.env` (see `.env.example`):
 
 ```
 zinco/
-├── config.ts            # env + data paths
+├── config/              # env parsing, paths, typed config
 ├── src/
 │   ├── main.ts          # entry point
-│   ├── logger.ts        # pino logger
-│   ├── connection/      # reconnect & logout
-│   └── client/          # WaClient, SQLite store, pairing
-├── data/                # session.sqlite (gitignored)
+│   ├── app/             # bootstrap, dispatcher, process lifecycle
+│   ├── infra/           # logger, sqlite database, WhatsApp client
+│   ├── connection/      # reconnect and logout recovery
+│   ├── modules/         # contacts, messaging, prefix, self, plugins, eval
+│   ├── plugins/         # plugins loaded at runtime (owner, info)
+│   └── shared/          # pure helpers
+├── data/                # sqlite files (gitignored)
 ├── .env.example
 ├── package.json
-├── tsconfig.json
-└── LICENSE
+└── tsconfig.json
 ```
+
+Dependencies flow one way: `shared` → `infra` → `modules` → `plugins` → `app`. Every file in `src/plugins` is loaded as a plugin, so add new commands there with `definePlugin`.
 
 ## License
 

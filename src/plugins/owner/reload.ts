@@ -1,33 +1,22 @@
-import { pluginManager } from "@/managers";
-import { Plugin } from "@/plugin";
+import { definePlugin, pluginRegistry } from "@/modules/plugins";
 
-export default Plugin({
-  props: {
-    name: "reload",
-    commands: ["r"],
-    category: "owner",
-    options: {
-      bypassPrefix: true,
-      ownerOnly: true,
-    },
-  },
+export default definePlugin({
+  name: "reload",
+  commands: ["r"],
+  category: "owner",
+  bypassPrefix: true,
+  ownerOnly: true,
 
-  fn: async ({ m }) => {
-    await pluginManager.load();
+  run: async ({ m }) => {
+    await pluginRegistry.reload();
 
-    const commands = new Set(
-      pluginManager.array.flatMap((plugin) =>
-        plugin.props.commands.map((command) => command.toLowerCase()),
-      ),
-    ).size;
+    const { plugins, commandCount, failures } = pluginRegistry;
 
-    const lines = [
-      `Loaded ${pluginManager.array.length} plugins (${commands} commands).`,
-      ...pluginManager.failures.map(
-        (failure) => `Failed: ${failure.path}: ${failure.message}`,
-      ),
-    ];
-
-    return m.reply(lines.join("\n"));
+    return m.reply(
+      [
+        `Loaded ${plugins.length} plugins (${commandCount} commands).`,
+        ...failures.map(({ path, message }) => `Failed: ${path}: ${message}`),
+      ].join("\n"),
+    );
   },
 });

@@ -1,6 +1,6 @@
 {
   "name": "zinco",
-  "version": "1.0.4",
+  "version": "2.0.0",
   "description": "WhatsApp bot written in typescript, powered by Bun and library zapo-js",
   "keywords": [
     "whatsapp-bot",

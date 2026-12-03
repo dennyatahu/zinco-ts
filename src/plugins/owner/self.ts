@@ -1,6 +1,6 @@
-import { selfManager } from "@/managers";
-import { Plugin } from "@/plugin";
-import { splitString } from "@/utils";
+import { definePlugin } from "@/modules/plugins";
+import { selfMode } from "@/modules/self";
+import { splitFirstWord } from "@/shared/split-first-word";
 
 const usage = "Usage: self [on|off|-h]";
 
@@ -11,27 +11,21 @@ const help = [
   "self -h - show this help",
 ].join("\n");
 
-export default Plugin({
-  props: {
-    name: "self",
-    commands: ["self"],
-    category: "owner",
-    options: {
-      bypassPrefix: true,
-      ownerOnly: true,
-    },
-  },
+export default definePlugin({
+  name: "self",
+  commands: ["self"],
+  category: "owner",
+  bypassPrefix: true,
+  ownerOnly: true,
 
-  fn: ({ m, text }) => {
-    const { first } = splitString(text);
-
-    switch (first) {
+  run: ({ m, text }) => {
+    switch (splitFirstWord(text).head) {
       case undefined:
-        return m.reply(`Self mode is ${selfManager.isOn ? "on" : "off"}.`);
+        return m.reply(`Self mode is ${selfMode.enabled ? "on" : "off"}.`);
       case "on":
-        return m.reply(selfManager.enable().message);
+        return m.reply(selfMode.enable().message);
       case "off":
-        return m.reply(selfManager.disable().message);
+        return m.reply(selfMode.disable().message);
       case "-h":
         return m.reply(help);
       default:

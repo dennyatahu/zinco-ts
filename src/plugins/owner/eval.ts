@@ -1,4 +1,4 @@
-import { createEvalPlugin } from "@/utils";
+import { createEvalPlugin } from "@/modules/eval";
 
 export default createEvalPlugin({
   name: "eval",

@@ -1,7 +1,7 @@
-import { createEvalPlugin } from "@/utils";
+import { createEvalPlugin } from "@/modules/eval";
 
 export default createEvalPlugin({
   name: "eval-async",
   trigger: "!!",
-  wrap: (code) => `(async () => {\n${code}\n})()`,
+  wrapCode: (code) => `(async () => {\n${code}\n})()`,
 });

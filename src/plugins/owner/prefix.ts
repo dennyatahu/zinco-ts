@@ -1,6 +1,6 @@
-import { prefixManager } from "@/managers";
-import { Plugin } from "@/plugin";
-import { splitString } from "@/utils";
+import { definePlugin } from "@/modules/plugins";
+import { prefixStore } from "@/modules/prefix";
+import { splitFirstWord } from "@/shared/split-first-word";
 
 const usage = "Usage: prefix [on|off|add <text>|del <prefix|index>|-h]";
 
@@ -13,43 +13,34 @@ const help = [
   "prefix -h - show this help",
 ].join("\n");
 
-export default Plugin({
-  props: {
-    name: "prefix",
-    commands: ["prefix"],
-    category: "owner",
-    options: {
-      bypassPrefix: true,
-      ownerOnly: true,
-    },
-  },
+const formatStatus = (): string => {
+  const { enabled, prefixes } = prefixStore.snapshot();
+  const list = prefixes.map((value, index) => `  ${index + 1}: "${value}",`).join("\n");
 
-  fn: ({ m, text }) => {
-    const { first, rest } = splitString(text);
+  return `status: ${enabled ? "on" : "off"}\n\`\`\`prefix: {\n${list}\n}\`\`\``;
+};
 
-    switch (first) {
-      case undefined: {
-        const { isActive, prefixList } = prefixManager.getConfig();
-        const list = prefixList
-          .map((value, index) => `  ${index + 1}: "${value}",`)
-          .join("\n");
+export default definePlugin({
+  name: "prefix",
+  commands: ["prefix"],
+  category: "owner",
+  bypassPrefix: true,
+  ownerOnly: true,
 
-        return m.reply(
-          `status: ${isActive ? "on" : "off"}\n\`\`\`prefix: {\n${list}\n}\`\`\``,
-        );
-      }
+  run: ({ m, text }) => {
+    const { head, tail } = splitFirstWord(text);
+
+    switch (head) {
+      case undefined:
+        return m.reply(formatStatus());
       case "on":
-        return m.reply(prefixManager.enablePrefix().message);
+        return m.reply(prefixStore.enable().message);
       case "off":
-        return m.reply(prefixManager.disablePrefix().message);
-      case "add": {
-        const value = rest?.trim();
-        if (!value) return m.reply("Prefix can't be empty.");
-
-        return m.reply(prefixManager.addPrefix(value).message);
-      }
+        return m.reply(prefixStore.disable().message);
+      case "add":
+        return m.reply(prefixStore.add(tail).message);
       case "del":
-        return m.reply(rest ? prefixManager.deletePrefix(rest).message : usage);
+        return m.reply(tail ? prefixStore.remove(tail).message : usage);
       case "-h":
         return m.reply(help);
       default:

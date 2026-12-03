@@ -1,20 +1,16 @@
-import { Plugin } from "@/plugin";
+import { definePlugin } from "@/modules/plugins";
 
-export default Plugin({
-  props: {
-    name: "ping",
-    commands: ["ping", "p"],
-    category: "info",
-    options: {
-      bypassPrefix: true,
-    },
-  },
+export default definePlugin({
+  name: "ping",
+  commands: ["ping", "p"],
+  category: "info",
+  bypassPrefix: true,
 
-  fn: async ({ client, jid, m }) => {
-    const start = performance.now();
+  run: async ({ client, jid, m }) => {
+    const startedAt = performance.now();
     const { id } = await m.reply("pong!");
-    const latency = Math.round(performance.now() - start);
+    const latencyMs = Math.round(performance.now() - startedAt);
 
-    return client.message.send(jid, `${latency} ms`, { editKey: { id } });
+    return client.message.send(jid, `${latencyMs} ms`, { editKey: { id } });
   },
 });

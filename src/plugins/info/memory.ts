@@ -1,28 +1,19 @@
-import { Plugin } from "@/plugin";
-import { formatBytes } from "@/utils";
+import { definePlugin } from "@/modules/plugins";
+import { formatBytes } from "@/shared/format-bytes";
 
-export default Plugin({
-  props: {
-    name: "memory",
-    commands: ["mem"],
-    category: "info",
-    options: {
-      bypassPrefix: true,
-    },
-  },
+export default definePlugin({
+  name: "memory",
+  commands: ["mem"],
+  category: "info",
+  bypassPrefix: true,
 
-  fn: ({ m }) => {
-    const { rss, heapTotal, heapUsed, external, arrayBuffers } =
-      process.memoryUsage();
+  run: ({ m }) => {
+    const usage = process.memoryUsage();
 
     return m.reply(
       [
-        "memory usage:",
-        `rss: ${formatBytes(rss)}`,
-        `heapTotal: ${formatBytes(heapTotal)}`,
-        `heapUsed: ${formatBytes(heapUsed)}`,
-        `external: ${formatBytes(external)}`,
-        `arrayBuffers: ${formatBytes(arrayBuffers)}`,
+        "*Memory Usage:*",
+        ...Object.entries(usage).map(([name, bytes]) => `${name}: ${formatBytes(bytes)}`),
       ].join("\n"),
     );
   },

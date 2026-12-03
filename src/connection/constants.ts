@@ -1,10 +1,18 @@
-export const BASE_DELAY_MS = 2_000;
-export const FAST_DELAY_MS = 1_500;
-export const MAX_DELAY_MS = 60_000;
-export const STABLE_AFTER_MS = 30_000;
-export const MAX_FAILURES = 15;
+export const reconnectPolicy = {
+  baseDelayMs: 2_000,
+  fastDelayMs: 1_500,
+  maxDelayMs: 60_000,
+  stableAfterMs: 30_000,
+  maxFailures: 15,
+} as const;
 
-export const CLEAR_TIMEOUT_MS = 5_000;
-export const CLEAR_SETTLE_MS = 500;
+export const sessionClearPolicy = {
+  timeoutMs: 5_000,
+  settleMs: 500,
+  pollMs: 100,
+} as const;
 
-export const STOP_REASONS = new Set<string>(["stream_error_replaced", "failure_bad_user_agent"]);
+export const fatalCloseReasons: ReadonlySet<string> = new Set([
+  "stream_error_replaced",
+  "failure_bad_user_agent",
+]);
