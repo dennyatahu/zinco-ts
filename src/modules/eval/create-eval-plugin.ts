@@ -5,7 +5,6 @@ import * as zapo from "zapo-js";
 
 import { logger } from "@/infra/logger";
 import { pluginRegistry, type PluginContext, type PluginDefinition } from "@/modules/plugins";
-import { prefixStore } from "@/modules/prefix";
 import { selfMode } from "@/modules/self";
 
 const require = createRequire(import.meta.url);
@@ -27,11 +26,11 @@ export const createEvalPlugin = ({
   name,
   commands: [trigger],
   category: "owner",
-  bypassPrefix: true,
+  bypassP: true,
   ownerOnly: true,
 
   run: async (context: PluginContext) => {
-    const { client, jid, m, q, prefix, text } = context;
+    const { client, jid, m, q, P, text } = context;
 
     const code = text?.trimStart();
     const command = trigger;

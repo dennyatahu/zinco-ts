@@ -1,5 +1,5 @@
 import { definePlugin } from "@/modules/plugins";
-import { prefixStore } from "@/modules/prefix";
+import { pStore } from "@/modules/P";
 import { splitFirstWord } from "@/shared/split-first-word";
 
 const usage = "Usage: prefix [on|off|add <text>|del <prefix|index>|-h]";
@@ -14,8 +14,8 @@ const help = [
 ].join("\n");
 
 const formatStatus = (): string => {
-  const { enabled, prefixes } = prefixStore.snapshot();
-  const list = prefixes.map((value, index) => `  ${index + 1}: "${value}",`).join("\n");
+  const { enabled, Ps } = pStore.snapshot();
+  const list = Ps.map((value, index) => `  ${index + 1}: "${value}",`).join("\n");
 
   return `status: ${enabled ? "on" : "off"}\n\`\`\`prefix: {\n${list}\n}\`\`\``;
 };
@@ -24,7 +24,7 @@ export default definePlugin({
   name: "prefix",
   commands: ["prefix"],
   category: "owner",
-  bypassPrefix: true,
+  bypassP: true,
   ownerOnly: true,
 
   run: ({ m, text }) => {
@@ -34,13 +34,13 @@ export default definePlugin({
       case undefined:
         return m.reply(formatStatus());
       case "on":
-        return m.reply(prefixStore.enable().message);
+        return m.reply(pStore.enable().message);
       case "off":
-        return m.reply(prefixStore.disable().message);
+        return m.reply(pStore.disable().message);
       case "add":
-        return m.reply(prefixStore.add(tail).message);
+        return m.reply(pStore.add(tail).message);
       case "del":
-        return m.reply(tail ? prefixStore.remove(tail).message : usage);
+        return m.reply(tail ? pStore.remove(tail).message : usage);
       case "-h":
         return m.reply(help);
       default:

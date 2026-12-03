@@ -15,7 +15,7 @@ export default definePlugin({
   name: "self",
   commands: ["self"],
   category: "owner",
-  bypassPrefix: true,
+  bypassP: true,
   ownerOnly: true,
 
   run: ({ m, text }) => {

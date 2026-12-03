@@ -7,7 +7,7 @@ export interface PluginContext {
   readonly jid: string;
   readonly m: Message;
   readonly q: QuotedMessage | undefined;
-  readonly prefix: string | undefined;
+  readonly P: string | undefined;
   readonly text: string | undefined;
 }
 
@@ -15,7 +15,7 @@ export interface PluginDefinition {
   readonly name: string;
   readonly commands: readonly string[];
   readonly category: string;
-  readonly bypassPrefix?: boolean;
+  readonly bypassP?: boolean;
   readonly ownerOnly?: boolean;
   readonly run: (context: PluginContext) => unknown;
 }

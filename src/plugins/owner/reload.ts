@@ -4,7 +4,7 @@ export default definePlugin({
   name: "reload",
   commands: ["r"],
   category: "owner",
-  bypassPrefix: true,
+  bypassP: true,
   ownerOnly: true,
 
   run: async ({ m }) => {

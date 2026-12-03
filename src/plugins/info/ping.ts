@@ -4,7 +4,7 @@ export default definePlugin({
   name: "ping",
   commands: ["ping", "p"],
   category: "info",
-  bypassPrefix: true,
+  bypassP: true,
 
   run: async ({ client, jid, m }) => {
     const startedAt = performance.now();

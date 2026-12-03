@@ -5,7 +5,7 @@ import { logger } from "@/infra/logger";
 import { syncLidChange } from "@/modules/contacts";
 import { serializeMessage } from "@/modules/messaging";
 import { pluginRegistry } from "@/modules/plugins";
-import { prefixStore } from "@/modules/prefix";
+import { pStore } from "@/modules/P";
 import { selfMode } from "@/modules/self";
 import { jidUser } from "@/shared/jid";
 import { splitFirstWord } from "@/shared/split-first-word";
@@ -22,17 +22,17 @@ async function handleMessage(event: WaIncomingMessageEvent, client: WaClient): P
     const isOwner = senderPn !== undefined && config.owners.has(jidUser(senderPn));
     if (selfMode.enabled && !isOwner) return;
 
-    const { matched, prefix, body } = prefixStore.match(m.text);
+    const { matched, P, body } = pStore.match(m.text);
     if (body === undefined) return;
 
     const { head, tail } = splitFirstWord(body);
     const plugin = head ? pluginRegistry.find(head) : undefined;
     if (!plugin) return;
 
-    if (!matched && !plugin.bypassPrefix) return;
+    if (!matched && !plugin.bypassP) return;
     if (plugin.ownerOnly && !isOwner) return;
 
-    await plugin.run({ client, jid: m.key.remoteJid, m, q: m.q, prefix, text: tail });
+    await plugin.run({ client, jid: m.key.remoteJid, m, q: m.q, P, text: tail });
   } catch (error) {
     logger.error("message dispatch failed", { error });
   }

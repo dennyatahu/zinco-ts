@@ -3,13 +3,13 @@ import { registerDispatcher } from "@/app/dispatcher";
 import { createShutdown, registerProcessHandlers } from "@/app/lifecycle";
 import { createWhatsAppClient } from "@/infra/whatsapp";
 import { pluginRegistry } from "@/modules/plugins";
-import { prefixStore } from "@/modules/prefix";
+import { pStore } from "@/modules/P";
 import { selfMode } from "@/modules/self";
 
 export async function bootstrap(): Promise<void> {
   const { client, store } = createWhatsAppClient();
 
-  prefixStore.load();
+  pStore.load();
   selfMode.load();
   await pluginRegistry.reload();
   registerDispatcher(client);

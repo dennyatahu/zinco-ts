@@ -5,7 +5,7 @@ export default definePlugin({
   name: "memory",
   commands: ["mem"],
   category: "info",
-  bypassPrefix: true,
+  bypassP: true,
 
   run: ({ m }) => {
     const usage = process.memoryUsage();

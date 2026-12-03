@@ -2,20 +2,20 @@ import { database, settings, withTransaction } from "@/infra/database";
 import { pluginRegistry } from "@/modules/plugins";
 import type { ActionResult } from "@/shared/types";
 
-export interface PrefixSnapshot {
+export interface PSnapshot {
   readonly enabled: boolean;
-  readonly prefixes: readonly string[];
+  readonly Ps: readonly string[];
 }
 
-export interface PrefixMatch {
+export interface PMatch {
   readonly matched: boolean;
-  readonly prefix: string | undefined;
+  readonly P: string | undefined;
   readonly body: string | undefined;
 }
 
 const SETTING_KEY = "prefix_mode";
-const DEFAULT_PREFIX = ".";
-const emptyPrefix: ActionResult = { ok: false, message: "Prefix can't be empty." };
+const DEFAULT_P = ".";
+const emptyP: ActionResult = { ok: false, message: "Prefix can't be empty." };
 
 const statements = {
   select: database.query<{ value: string }, []>("SELECT value FROM prefixes ORDER BY position"),
@@ -25,42 +25,42 @@ const statements = {
   ),
 };
 
-export class PrefixStore {
+export class PStore {
   #enabled = false;
-  #prefixes: string[] = [DEFAULT_PREFIX];
-  #longestFirst: readonly string[] = this.#prefixes;
+  #Ps: string[] = [DEFAULT_P];
+  #longestFirst: readonly string[] = this.#Ps;
 
   load(): void {
     this.#enabled = settings.get(SETTING_KEY) === "1";
 
     const rows = statements.select.all();
 
-    this.#prefixes = rows.length ? rows.map((row) => row.value) : [DEFAULT_PREFIX];
+    this.#Ps = rows.length ? rows.map((row) => row.value) : [DEFAULT_P];
     this.#reindex();
 
     if (!rows.length) this.#save();
   }
 
-  snapshot(): PrefixSnapshot {
-    return { enabled: this.#enabled, prefixes: [...this.#prefixes] };
+  snapshot(): PSnapshot {
+    return { enabled: this.#enabled, Ps: [...this.#Ps] };
   }
 
-  match(input: string | undefined): PrefixMatch {
-    if (!this.#enabled) return { matched: true, prefix: undefined, body: input };
+  match(input: string | undefined): PMatch {
+    if (!this.#enabled) return { matched: true, P: undefined, body: input };
 
     if (input) {
-      for (const prefix of this.#longestFirst) {
-        if (!input.startsWith(prefix)) continue;
+      for (const P of this.#longestFirst) {
+        if (!input.startsWith(P)) continue;
 
         return {
           matched: true,
-          prefix,
-          body: input.slice(prefix.length).trimStart() || undefined,
+          P,
+          body: input.slice(P.length).trimStart() || undefined,
         };
       }
     }
 
-    return { matched: false, prefix: undefined, body: input };
+    return { matched: false, P: undefined, body: input };
   }
 
   enable(): ActionResult {
@@ -80,28 +80,28 @@ export class PrefixStore {
   }
 
   add(value: string | undefined): ActionResult {
-    const prefix = value?.trim();
-    if (!prefix) return emptyPrefix;
+    const P = value?.trim();
+    if (!P) return emptyP;
 
-    if (pluginRegistry.find(prefix)?.bypassPrefix) {
-      return { ok: false, message: `Prefix "${prefix}" is used by a command.` };
+    if (pluginRegistry.find(P)?.bypassP) {
+      return { ok: false, message: `Prefix "${P}" is used by a command.` };
     }
 
-    if (this.#prefixes.includes(prefix)) {
-      return { ok: false, message: `Prefix "${prefix}" already exists.` };
+    if (this.#Ps.includes(P)) {
+      return { ok: false, message: `Prefix "${P}" already exists.` };
     }
 
-    this.#prefixes.push(prefix);
+    this.#Ps.push(P);
     this.#reindex();
     this.#save();
-    return { ok: true, message: `Prefix "${prefix}" has been added.` };
+    return { ok: true, message: `Prefix "${P}" has been added.` };
   }
 
   remove(value: string | undefined): ActionResult {
     const input = value?.trim();
-    if (!input) return emptyPrefix;
+    if (!input) return emptyP;
 
-    let index = this.#prefixes.indexOf(input);
+    let index = this.#Ps.indexOf(input);
 
     if (index === -1) {
       if (!/^\d+$/.test(input)) {
@@ -113,31 +113,31 @@ export class PrefixStore {
 
       index = Number(input) - 1;
 
-      if (index < 0 || index >= this.#prefixes.length) {
+      if (index < 0 || index >= this.#Ps.length) {
         return { ok: false, message: "Prefix index out of range." };
       }
     }
 
-    if (this.#prefixes.length === 1) {
+    if (this.#Ps.length === 1) {
       return { ok: false, message: "Can't delete the last prefix." };
     }
 
-    const [removed] = this.#prefixes.splice(index, 1);
+    const [removed] = this.#Ps.splice(index, 1);
     this.#reindex();
     this.#save();
     return { ok: true, message: `Prefix "${removed}" has been deleted.` };
   }
 
   #reindex(): void {
-    this.#longestFirst = this.#prefixes.toSorted((a, b) => b.length - a.length);
+    this.#longestFirst = this.#Ps.toSorted((a, b) => b.length - a.length);
   }
 
   #save(): void {
     withTransaction(() => {
       statements.clear.run();
-      this.#prefixes.forEach((value, position) => statements.insert.run(position, value));
+      this.#Ps.forEach((value, position) => statements.insert.run(position, value));
     });
   }
 }
 
-export const prefixStore = new PrefixStore();
+export const pStore = new PStore();
