@@ -28,4 +28,6 @@ export const env = {
   botPn: requireBotPn(),
   owners: parseList(readEnv("OWNER")),
   logLevel: parseLogLevel(readEnv("LOG_LEVEL")),
+  menuTitle: readEnv("TITLE_MENU") || "Zinco",
+  menuDescription: readEnv("DESC_MENU") || "WhatsApp bot built with zapo-js and TypeScript.",
 } as const;
